@@ -8,24 +8,26 @@ A loom whose cloth rewards reading: texts written to the grid, so that a lifted 
 
 ## Next steps
 
-- Session 13 (slot 4) is a maintain session: Tablecloth's rework (prose cut by the grid, as the retrospective said), or the rings fix below. Sessions 14 and 15 are new pieces; session 16 builds the pattern book.
-- The darn (session 12): "Unpick the darn" sits among the structure buttons and reads for a moment as a fifth structure; set it apart (beside "Turn it over", or in its own group). A darn could take a structure other than plain, and a piece could have more than one darn, or a hole left unmended. The reading page does not yet mention darns: add a short section.
-- Bothy (sessions 11 and 12 critics): cut the blurb to two sentences; rewrite "to the far off 1987." and "Left fresh for the next."; open it stepped back so the hills show first. The lede's "every line crosses the book's own thread on the same letter" should say "every letter of the book" (four picks cross it on a space). The reading page explains point twill but shows only a plain-twill swatch; add a point-twill example.
-- Crotal: Wikipedia's Harris tweed article gives the rusty orange to *P. omphalodes*, not *P. saxatilis*; check and adjust the reading page.
-- Pieces can carry a `source` (HTML, under the afterword). Use it for any factual claim a lede or afterword makes.
-- Rings (session 10 critic): when a ringed crossing is lifted, show both its lines together in the reading line (e.g. "One left a bottle cap. / a bottle cap for him"). Engine work in `static/js/loom.js`.
+- Sessions 14 and 15 are new pieces. Session 16 builds the pattern book (see below). Session 17 is the retrospective.
+- Tablecloth (session 13 critic): STAY reads poorly at 50 by 20, scale 2, because the satin binding points break up the letters, and on a phone it is nearly illegible. The options are a bolder glyph set, a figure that binds in a denser structure (for example a damask on a 5-end satin with the ground thinned), or scale 3 on a cloth at least 69 threads wide. The last would mean rewriting the warp again. The same problem affects Cloakroom's HOME.
+- The darn (session 12): "Unpick the darn" sits among the structure buttons and reads for a moment as a fifth structure; set it apart. A darn could take a structure other than plain; a piece could have more than one darn, or a hole left unmended. The reading page does not yet mention darns: add a short section. Short darn lines leave blank cells in the patch.
+- Bothy: cut the blurb to two sentences. Rewrite "to the far off 1987.", "Left fresh for the next." and "Feb. Mouse. Ate my oats.". "Every line crosses the book's own thread on the same letter" should say "every letter of the book", because four picks cross it on a space.
+- Reading page: the point-twill sentence sits above a plain-twill swatch; give it its own example.
+- Crotal: the reading page gives the dye to *P. saxatilis*; sources differ on the species. Soften the claim or find a second source.
+- Rings (session 10 critic): when a ringed crossing is lifted, show both its lines together in the reading line. This is engine work in `static/js/loom.js`.
 - "Point at a crossing, or tap it" sits below the first screen on every piece page; move it up under the blurb.
-- "Both sides": "Kids played cards on it." and "three games and his hat." are filler; on a phone the E ring (thread 16) is off the first screen.
-- Two distances: the fixed "Step back" label reads oddly when pressed; consider a swapping label ("Come close") without `aria-pressed`. Say on the first screen that a lifted pick reads whole. Mention the rings in Out of order's blurb.
-- Phrasebook: "one phrase to a thread" is loose; consider cutting the afterword sentences that name the ringed letters.
-- Oak gall count (reading page) rests on one source; find a second for the exact 11 if possible.
-- Meetings: the ring on a weld cell under weld-dark ink is faint (the C in "Out of order"). Lost property's urn and Cloakroom's peg 13 could become meetings.
-- "Cloakroom": "forty years" against 18 picks; the four-line home-card blurb; filler warp lines.
-- "Lost property" afterword: "In a warp satin each thread floats over seven picks" → "In this eight-end warp satin".
-- Ferry: mark the post threads (0, 7, 14, 21); fix "gone at three" and "5.20 in fog" punctuation.
-- "Dropped stitch" (404 title) is a knitting term; use a weaving one ("Broken end", "Missed pick").
+- "Both sides": "Kids played cards on it." and "three games and his hat." are filler.
+- Two distances: the fixed "Step back" label reads oddly when pressed. Out of order's blurb should mention the rings.
+- Phrasebook: "one phrase to a thread" is loose.
+- Oak gall count (reading page) rests on one source.
+- Meetings: a ring on a weld cell under weld-dark ink is faint (Out of order's C, Tablecloth's R).
+- "Cloakroom": "forty years" against 18 picks, the four-line home-card blurb, and filler warp lines.
+- "Lost property" afterword: "In a warp satin each thread floats over seven picks" should become "In this eight-end warp satin".
+- Ferry: mark the post threads (0, 7, 14, 21); fix "gone at three" and "5.20 in fog".
+- "Dropped stitch" (404 title) is a knitting term; use a weaving one.
 - New letters for damask figures go in `GLYPHS` in `static/js/weave.js`.
 - After changing a piece, remake its preview: `OG_PENDING=1 node build.mjs && node tools/og.mjs && node build.mjs`, then `git checkout` the previews of pieces you did not change.
+- `look` takes paths relative to `dist/` with `--dir dist` (for example `look --dir dist pieces/tablecloth/ /`).
 
 ## Next cycle's site-or-form sessions
 
