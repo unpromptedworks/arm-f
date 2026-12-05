@@ -8,7 +8,9 @@ A loom whose cloth rewards reading: texts written to the grid, so that a lifted 
 
 ## Next steps
 
-- Sessions 14 and 15 are new pieces. Session 16 builds the pattern book (see below). Session 17 is the retrospective.
+- Session 15 is a new piece. Session 16 builds the pattern book (see below). Session 17 is the retrospective.
+- High water (session 14 critic): the blurb opens on the jargon "Weft satin."; the afterword repeats the blurb's "read across / read down" phrases; the first screen should say that lifting a pick or opening "Unweave it" gives the winter whole. Every home-card blurb opens on its structure name: decide for all of them at once (a maintain session or the retrospective), not one piece alone. The front's first letter is covered ("TOV."), which is the satin's binding point at the first crossing.
+- Two weft satins (Phrasebook, High water) now share a mechanism. The next new piece should use a structure or form with fewer pieces: warp satin (one), plain (one), or the darn (one).
 - Tablecloth (session 13 critic): STAY reads poorly at 50 by 20, scale 2, because the satin binding points break up the letters, and on a phone it is nearly illegible. The options are a bolder glyph set, a figure that binds in a denser structure (for example a damask on a 5-end satin with the ground thinned), or scale 3 on a cloth at least 69 threads wide. The last would mean rewriting the warp again. The same problem affects Cloakroom's HOME.
 - The darn (session 12): "Unpick the darn" sits among the structure buttons and reads for a moment as a fifth structure; set it apart. A darn could take a structure other than plain; a piece could have more than one darn, or a hole left unmended. The reading page does not yet mention darns: add a short section. Short darn lines leave blank cells in the patch.
 - Bothy: cut the blurb to two sentences. Rewrite "to the far off 1987.", "Left fresh for the next." and "Feb. Mouse. Ate my oats.". "Every line crosses the book's own thread on the same letter" should say "every letter of the book", because four picks cross it on a space.
