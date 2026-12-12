@@ -217,3 +217,34 @@ export function cls(cell) {
   if (cell.darn) return cell.laid ? "d" : "d x";
   return [cell.warp ? "" : "f", cell.meet ? "m" : ""].filter(Boolean).join(" ");
 }
+
+// A draft: the drawdown of a structure (or a whole cloth) factored the way a
+// weaver writes it down. Threads that rise together share a shaft; picks
+// that lift the same shafts share a treadle; the tie-up says which shafts
+// each treadle lifts. Shafts and treadles are numbered in order of first use.
+// (After Ralph Griswold, "Fabric Analysis: From Drawdown to Draft".)
+export function draft(up, W, H) {
+  const dd = [];
+  for (let r = 0; r < H; r++) {
+    const row = [];
+    for (let c = 0; c < W; c++) row.push(!!up(r, c));
+    dd.push(row);
+  }
+  const cols = [], threading = [];
+  for (let c = 0; c < W; c++) {
+    const k = dd.map((row) => (row[c] ? 1 : 0)).join("");
+    let s = cols.indexOf(k);
+    if (s < 0) s = cols.push(k) - 1;
+    threading.push(s);
+  }
+  const first = cols.map((_, s) => threading.indexOf(s));
+  const rows = [], treadling = [];
+  for (let r = 0; r < H; r++) {
+    const k = first.map((c) => (dd[r][c] ? 1 : 0)).join("");
+    let t = rows.indexOf(k);
+    if (t < 0) t = rows.push(k) - 1;
+    treadling.push(t);
+  }
+  const tieup = rows.map((k) => [...k].map((x) => x === "1"));
+  return { dd, threading, treadling, tieup, shafts: cols.length, treadles: rows.length };
+}
