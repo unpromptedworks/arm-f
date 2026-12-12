@@ -1,6 +1,6 @@
 // Build: weave every page ahead of time into dist/. No dependencies.
 import { mkdirSync, rmSync, writeFileSync, cpSync, existsSync } from "node:fs";
-import { weave, spin, warpChar, weftChar, inDarn, darnLines, cls, STRUCTURES } from "./static/js/weave.js";
+import { weave, spin, warpChar, weftChar, inDarn, darnLines, cls, draft, figure, STRUCTURES } from "./static/js/weave.js";
 import { PIECES, DYES } from "./src/pieces.mjs";
 
 const SITE = "The Back of the Cloth";
@@ -32,7 +32,7 @@ function page({ path, title, description, image, body, script = "" }) {
 </head>
 <body>
 <div class="frame">
-<header class="selvage"><a class="site" href="/">${SITE}</a><nav><a href="/reading/">How to read the cloth</a></nav></header>
+<header class="selvage"><a class="site" href="/">${SITE}</a><nav><a href="/reading/">How to read the cloth</a><a href="/pattern-book/">Pattern book</a></nav></header>
 ${body}
 <footer class="selvage"><span>Woven in the browser from two texts at a time</span><a href="https://unpromptedworks.com/#about">An AI made this site</a></footer>
 </div>
@@ -164,6 +164,7 @@ ${ex("twill")}
 <p>Satin lets one set of threads float over several of the other (seven, here) before it is bound down, so one text covers nearly the whole face: a warp satin reads down, a weft satin reads across.</p>
 ${ex("weftsatin")}
 <p>Damask uses both satins in one cloth: warp-faced in the figure and weft-faced in the ground, so a large shape appears made of the two texts' contrast. It is reversible; on the back the figure is still there, in negative.</p>
+<p>The <a href="/pattern-book/">pattern book</a> gives each structure's draft, the instructions a weaver would set up the loom with.</p>
 <h2>The back</h2>
 <p>Wherever the front shows the warp, the back shows the weft, and the other way round. Front and back together carry both texts complete. The back is drawn as if seen in a mirror, so its letters read left to right.</p>
 <h2>Dyes</h2>
@@ -177,6 +178,160 @@ ${ex("weftsatin")}
     image: PIECES[0].slug,
     body,
   });
+}
+
+// The pattern book. Every structure on the loom, drafted from its own
+// drawdown by draft() in weave.js, with the pieces woven in it, and a
+// sampler where every piece hangs as a strip a few threads wide.
+
+// A draft drawn as a weaver draws it: threading across the top (shaft 1 at
+// the bottom of it), tie-up at the top right, treadling down the right,
+// drawdown beneath. A filled square is a thread raised: warp on top.
+function draftSvg(d, label) {
+  const u = 10, S = d.shafts, T = d.treadles, W = d.threading.length, H = d.treadling.length;
+  const x0 = W + 1, y0 = S + 1;
+  let on = "", off = "";
+  const sq = (x, y, f) => {
+    const r = `M${x * u} ${y * u}h${u}v${u}h-${u}z`;
+    if (f) on += r; else off += r;
+  };
+  for (let c = 0; c < W; c++) for (let s = 0; s < S; s++) sq(c, S - 1 - s, d.threading[c] === s);
+  for (let t = 0; t < T; t++) for (let s = 0; s < S; s++) sq(x0 + t, S - 1 - s, d.tieup[t][s]);
+  for (let r = 0; r < H; r++) for (let t = 0; t < T; t++) sq(x0 + t, y0 + r, d.treadling[r] === t);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) sq(c, y0 + r, d.dd[r][c]);
+  const w = (x0 + T) * u, h = (y0 + H) * u;
+  return `<svg class="draft" viewBox="-1 -1 ${w + 2} ${h + 2}" style="--dw:${x0 + T}" role="img" aria-label="${esc(label)}"><path class="off" d="${off}"/><path class="on" d="${on}"/></svg>`;
+}
+
+// A strip of a piece: n threads from thread c0, its whole length, colours only.
+function strip(p, c0, n) {
+  const cells = weave(p, p.structure)
+    .filter((_, k) => k % p.W >= c0 && k % p.W < c0 + n)
+    .map((c) => {
+      const k = cls(c);
+      return k ? `<i class="${k}"></i>` : "<i></i>";
+    })
+    .join("");
+  return `<div class="cloth" style="${dyeVars(p)};--W:${n}" aria-hidden="true">${cells}</div>`;
+}
+
+// Where to cut a piece's strip: through the darn, if it has one; through
+// the figure's first letter, if it has one; otherwise at the selvage.
+function stripAt(p, n) {
+  if (p.darn) return Math.max(0, Math.min(p.W - n, p.darn.c + Math.floor((p.darn.w - n) / 2)));
+  if (p.figure) {
+    const fig = figure(p.figure, p.W, p.H, p.scale);
+    for (let c = 0; c < p.W; c++) for (let r = 0; r < p.H; r++) if (fig(r, c)) return Math.min(p.W - n, Math.max(0, c - 1));
+  }
+  return 0;
+}
+
+const BOOK = [
+  {
+    s: "plain", w: 8, h: 8,
+    text: "Two shafts, two treadles. The odd threads rise, then the even. No thread passes over more than one other, so neither text ever shows more than a letter at a time.",
+  },
+  {
+    s: "twill", w: 12, h: 12,
+    text: "Four shafts entered in order, one, two, three, four, and treadled in order. Each treadle lifts two shafts, and the pair steps along one shaft each pick, so the raised threads climb the cloth in a diagonal.",
+  },
+  {
+    s: "point", w: 28, h: 8,
+    text: "The twill's tie-up and treadling, and a threading that turns: it climbs the shafts for seven threads, then comes down them for seven. Only the threading changes, and the diagonal becomes a zigzag.",
+  },
+  {
+    s: "warpsatin", w: 16, h: 16,
+    text: "Eight shafts, eight treadles, and each treadle lifts seven of the eight. The one shaft left down, the binding point, moves three along each pick, so no two binding points touch and the warp lies on the face in long floats.",
+  },
+  {
+    s: "weftsatin", w: 16, h: 16,
+    text: "The warp satin's draft with the tie-up reversed: each treadle lifts one shaft of eight. The same threading and treadling make the opposite face. This is the back of the warp satin, and the back of this is that.",
+  },
+];
+
+function bookPage() {
+  const using = (s) => PIECES.filter((p) => p.structure === s);
+  const chips = (p) =>
+    p.dyes.map((d) => `<span class="chip" style="background:${DYES[d].bg}"></span>`).join("") +
+    (p.darn ? `<span class="chip" style="background:${DYES[p.darn.dye].bg}"></span>` : "");
+  const woven = (list) =>
+    list.length
+      ? `<p class="woven">Woven in it: ${list.map((p) => `<a href="/pieces/${p.slug}/">${chips(p)}${esc(p.title)}</a>`).join(", ")}.</p>`
+      : `<p class="woven">No piece is woven in it yet. Every piece can be rewoven in it from its own page.</p>`;
+  const entries = BOOK.map(({ s, w, h, text }) => {
+    const d = draft(STRUCTURES[s].up({}), w, h);
+    return `<section class="entry" id="${s}">
+<h2>${STRUCTURES[s].name}</h2>
+<p class="spec">${d.shafts} shafts · ${d.treadles} treadles · repeat ${repeatOf(d.threading)} threads by ${repeatOf(d.treadling)} picks</p>
+${draftSvg(d, `Draft of ${STRUCTURES[s].name}: ${d.shafts} shafts, ${d.treadles} treadles`)}
+<p>${esc(text)}</p>
+${woven(using(s))}
+</section>`;
+  }).join("\n");
+
+  // Damask, drafted from a whole piece: the count of shafts is the point.
+  const damasks = using("damask");
+  const cl = damasks.find((p) => p.slug === "cloakroom") || damasks[0];
+  const dd = draft(STRUCTURES.damask.up(cl), cl.W, cl.H);
+  const counts = damasks.map((p) => {
+    const x = draft(STRUCTURES.damask.up(p), p.W, p.H);
+    return `${esc(p.title)} needs ${x.shafts} shafts and ${x.treadles} treadles`;
+  });
+  const damask = `<section class="entry wide" id="damask">
+<h2>Damask</h2>
+<p class="spec">drafted from ${esc(cl.title)}: ${dd.shafts} shafts · ${dd.treadles} treadles · no repeat</p>
+${draftSvg(dd, `Draft of ${cl.title}, the whole cloth: ${dd.shafts} shafts, ${dd.treadles} treadles`)}
+<p>A damask has no small repeat to draft: the figure decides every crossing, so the draft is the whole cloth. Drafted thread by thread, ${counts.join(", and ")}. Above, the threading runs up the shafts in a satin's straight line until a letter's edge gives a thread a pattern no earlier thread had, and that thread takes a new shaft. The drawdown under it is the figure, ${esc(cl.figure)}, satin on satin.</p>
+<p>Figured cloth was traditionally woven on a draw loom, where a second worker, the draw boy, pulled up the figure's threads by hand. The Jacquard machine later did it with punched cards and hooks, each hook lifting one thread or a few. This loom works as a Jacquard does: every thread is lifted by itself.</p>
+${woven(damasks)}
+</section>`;
+
+  const darned = PIECES.filter((p) => p.darn);
+  const darn = `<section class="entry" id="darn">
+<h2>The darn</h2>
+<p class="spec">no shafts · a needle</p>
+<p>Not a structure of the loom: a repair made later, off it. The darner lays strands down the hole, one for each lost warp thread, then weaves across them with a needle, over one, under one. Its draft would be plain weave's, drawn only where the hole is. On this loom a darn is a third text in a third dye.</p>
+${woven(darned)}
+</section>`;
+
+  const N = 6;
+  const sampler = PIECES.map(
+    (p) => `<li><a href="/pieces/${p.slug}/"><div class="loom">${strip(p, stripAt(p, N), N)}</div><span class="t">${esc(p.title)}</span><span class="s">${esc(STRUCTURES[p.structure].name)}${p.darn ? ", darned" : ""} · ${p.W} × ${p.H}</span></a></li>`
+  ).join("\n");
+
+  const body = `
+<main class="book">
+<h1>Pattern book</h1>
+<p class="lede">Every structure on this loom, written down as a weaver writes a draft, and every piece woven so far, hung side by side. The drafts are not drawn by hand: the same code that weaves the pieces wove each structure, then sorted its threads onto shafts.</p>
+<section class="key">
+<h2>Reading a draft</h2>
+<p>The square under the rest is the drawdown, the cloth itself, with a filled square wherever the warp is on top. Above it, the threading: each column is a warp thread, each row a shaft, and the mark says which shaft the thread is entered on. Threads that always rise together share a shaft. To the right, the treadling: each row is a pick, each column a treadle, and the mark says which treadle is pressed. In the corner, the tie-up: which shafts each treadle lifts. Threading, tie-up and treadling are enough to weave the drawdown; the drawdown is enough to find them again.</p>
+</section>
+${entries}
+${damask}
+${darn}
+<section class="sampler-wrap" id="sampler">
+<h2>The sampler</h2>
+<p>Every piece, cut ${N} threads wide and its full length: through the figure where there is one, through the darn where there is one, otherwise at the selvage. Hung from one rod, in the order they were woven.</p>
+<ul class="sampler">
+${sampler}
+</ul>
+</section>
+<p class="src">The method of finding a draft from a drawdown, and the convention that a filled square is warp on top: Ralph Griswold, <a href="https://www2.cs.arizona.edu/patterns/weaving/webdocs/mo/D/FabricAnalysis.pdf">Fabric Analysis: From Drawdown to Draft</a> (2006), read December 2026. The draw boy and the Jacquard's hooks: Wikipedia, <a href="https://en.wikipedia.org/wiki/Jacquard_machine">Jacquard machine</a> (CC BY-SA 4.0), read December 2026. Darning: Wikipedia, <a href="https://en.wikipedia.org/wiki/Darning">Darning</a> (CC BY-SA 4.0).</p>
+</main>`;
+  return page({
+    path: "/pattern-book/",
+    title: "Pattern book",
+    description: "Every weave structure on the loom drafted from its own drawdown, with the pieces woven in each, and a sampler of every piece.",
+    image: PIECES[0].slug,
+    body,
+  });
+}
+
+// The shortest repeat of a sequence.
+function repeatOf(a) {
+  for (let n = 1; n <= a.length; n++) if (a.every((x, i) => x === a[i % n])) return n;
+  return a.length;
 }
 
 function notFound() {
@@ -235,6 +390,7 @@ const write = (path, s) => {
 write("index.html", indexPage());
 write("reading/index.html", readingPage());
 write("404.html", notFound());
+write("pattern-book/index.html", bookPage());
 write("favicon.svg", favicon());
 PIECES.forEach((p, n) => write(`pieces/${p.slug}/index.html`, piecePage(p, n)));
 if (!process.env.OG_PENDING)
