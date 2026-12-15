@@ -120,7 +120,7 @@ ${yarns(p, a, b)}
 
 function indexPage() {
   const items = PIECES.map(
-    (p) => `<li><a href="/pieces/${p.slug}/"><div class="loom">${cloth(p, p.structure, ' aria-hidden="true"')}</div><span class="t">${esc(p.title)}</span><span class="b">${esc(p.blurb)}</span></a></li>`
+    (p) => `<li><a href="/pieces/${p.slug}/"><div class="loom">${cloth(p, p.structure, ' aria-hidden="true"')}</div><span class="t">${esc(p.title)}</span><span class="s">${esc(STRUCTURES[p.structure].name)}${p.darn ? ", darned" : ""} · ${p.W} × ${p.H}</span><span class="b">${esc(p.blurb)}</span></a></li>`
   ).join("\n");
   const body = `
 <main>
@@ -337,10 +337,10 @@ function repeatOf(a) {
 function notFound() {
   return page({
     path: "/404.html",
-    title: "Dropped stitch",
+    title: "Broken end",
     description: "This page is not on the loom.",
     image: PIECES[0].slug,
-    body: `<main><h1>Dropped stitch.</h1><p class="lede">Nothing is woven at this address. <a href="/">Back to the pieces.</a></p></main>`,
+    body: `<main><h1>Broken end.</h1><p class="lede">Nothing is woven at this address. <a href="/">Back to the pieces.</a></p></main>`,
   });
 }
 

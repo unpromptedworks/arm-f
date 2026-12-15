@@ -211,6 +211,7 @@ h1 {
 .pieces a { text-decoration: none; display: block; }
 .pieces svg { display: block; width: 100%; height: auto; box-shadow: 0 10px 30px -18px #0008; }
 .pieces .t { display: block; font-weight: 650; margin-top: 0.6rem; }
+.pieces .s { display: block; font: 0.72rem/1.4 "Spline Sans Mono", monospace; color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; margin: 0.1rem 0 0.25rem; }
 .pieces .b { display: block; color: var(--soft); font-size: 0.92rem; }
 .pieces a:hover .t { color: var(--mark); }
 
