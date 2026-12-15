@@ -20,7 +20,7 @@ export const PIECES = [
   {
     slug: "tablecloth",
     title: "Tablecloth",
-    blurb: "Damask. Fifty things about one kitchen table run down the cloth, from the window end to the door end; twenty years of what was eaten at it run across. The large word is what the table does.",
+    blurb: "Fifty things about one kitchen table run down the cloth, from the window end to the door end; twenty years of what was eaten at it run across. The large word is what the table does.",
     W: 50,
     H: 20,
     cell: 2,
@@ -116,7 +116,7 @@ export const PIECES = [
   {
     slug: "ferry",
     title: "Ferry",
-    blurb: "Point twill. The pier runs down the cloth; a day of boats runs across. The zigzags turn at the posts.",
+    blurb: "The pier runs down the cloth; a day of boats runs across. The zigzags turn at the posts.",
     W: 28,
     H: 20,
     cell: 2,
@@ -185,7 +185,7 @@ export const PIECES = [
   {
     slug: "lost-property",
     title: "Lost property",
-    blurb: "Warp satin, written to the grid. The shelves keep their tags; the counter keeps the week.",
+    blurb: "The shelves of a lost-property office run down the cloth, a tag to a thread; a week at its counter runs across. The front keeps the shelves; the back keeps the week.",
     W: 30,
     H: 15,
     cell: 2,
@@ -250,7 +250,7 @@ export const PIECES = [
   {
     slug: "cloakroom",
     title: "Cloakroom",
-    blurb: "Damask, written to the grid. Thirty coat pegs run down the cloth; forty years of children run across it. The large word is the pegs on the front and the years on the back.",
+    blurb: "Thirty coat pegs run down the cloth; the years of children who hung coats on them run across. The large word is drawn by the pegs on the front and by the years on the back.",
     W: 48,
     H: 18,
     cell: 2,
@@ -338,7 +338,7 @@ export const PIECES = [
   {
     slug: "out-of-order",
     title: "Out of order",
-    blurb: "Twill. The lift is out for a week. Each thread down the cloth is a line about the stairwell, ground to roof; each pick across is a line about who climbed it.",
+    blurb: "The lift is out for a week. The stairwell runs down the cloth, ground to roof; who climbed it runs across. The diagonals are the stairs.",
     W: 30,
     H: 20,
     cell: 2,
@@ -412,7 +412,7 @@ export const PIECES = [
   {
     slug: "phrasebook",
     title: "Phrasebook",
-    blurb: "Weft satin. A week abroad on the face, read across like a page; under it, the phrasebook, showing through one crossing in eight. The ringed letters are where the week speaks the book's words.",
+    blurb: "A week abroad on the face, read across like a page; under it, the phrasebook, showing through one crossing in eight. The rings are where the week speaks the book's words.",
     W: 24,
     H: 16,
     cell: 2,
@@ -476,7 +476,7 @@ export const PIECES = [
   {
     slug: "both-sides",
     title: "Both sides",
-    blurb: "Plain weave. A stone chess table in a park, and a year of games on it. The table runs down the cloth, a line to a thread; the year runs across. The two rings are where they meet.",
+    blurb: "A stone chess table in a park runs down the cloth; a year of games on it runs across. Stepped back, the cloth is the board.",
     W: 24,
     H: 20,
     cell: 2,
@@ -545,7 +545,7 @@ export const PIECES = [
   {
     slug: "bothy",
     title: "Bothy",
-    blurb: "Point twill: the zigzags are hills. A bothy is a hut in the hills, left unlocked, free to anyone. Lift a thread for the hut; lift a pick for a line someone wrote in its book. Every line was written in the book, so every line crosses the book's own thread on the same letter: the ringed column.",
+    blurb: "A hut in the hills, left unlocked, runs down the cloth; a year of lines written in its book runs across. Each line crosses the book's own thread, and the ringed column spells it.",
     W: 24,
     H: 20,
     cell: 2,
@@ -616,7 +616,7 @@ export const PIECES = [
   {
     slug: "blanket",
     title: "Blanket",
-    blurb: "Twill, with a darn. A wool blanket on one bed through every winter of a marriage, and the hole the moths made in the middle years. The bed runs down the cloth, the winters across. Someone who never knew what was there mended it in grey.",
+    blurb: "A wool blanket on one bed runs down the cloth; the winters of a marriage run across. The moths took the middle years, and someone who never knew what was there mended the hole in grey.",
     W: 24,
     H: 20,
     cell: 2,
@@ -695,7 +695,7 @@ export const PIECES = [
   {
     slug: "high-water",
     title: "High water",
-    blurb: "Weft satin. The front is high water: twenty tides of one winter, a tide to a line, read across. Turn it over and the tide is out: the shore, a thing to a thread, read down. The rings are where a tide crosses something it took or turned up.",
+    blurb: "Twenty tides of one winter on the front, read across. Turn it over and the tide is out: the shore, read down. The rings are where a tide crosses something it took or turned up.",
     W: 24,
     H: 20,
     cell: 2,
@@ -764,7 +764,7 @@ export const PIECES = [
   {
     slug: "left-pocket",
     title: "Left pocket",
-    blurb: "A coat worn for most of a life, and what went into its left pocket. The coat runs down the cloth, a line to a thread; the pocket's years run across, a line to a pick. In the middle years the pocket had a hole, and the hole took what was put in. The darn is the last thing in it.",
+    blurb: "A coat runs down the cloth; what went into its left pocket over a life runs across. In the middle years the pocket had a hole. The darn is the last thing in it.",
     W: 24,
     H: 20,
     cell: 2,
