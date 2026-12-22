@@ -904,4 +904,74 @@ export const PIECES = [
     source:
       'Which stars the Moon can cover, and why it cannot cover Pollux: Wikipedia, <a href="https://en.wikipedia.org/wiki/Occultation">Occultation</a> and <a href="https://en.wikipedia.org/wiki/Aldebaran">Aldebaran</a>; its speed against the stars: <a href="https://en.wikipedia.org/wiki/Orbit_of_the_Moon">Orbit of the Moon</a>; the word planet: <a href="https://en.wikipedia.org/wiki/Planet">Planet</a> (all CC BY-SA 4.0). The month is invented.',
   },
+  {
+    slug: "plain-hunt",
+    title: "Plain hunt",
+    blurb: "Eight church bells hang down the cloth, treble to tenor, three threads to a bell. A learner's first plain hunt on the treble runs across, a row of the ringing to a pick. The rings are the treble's path, out to the back and home.",
+    W: 24,
+    H: 17,
+    cell: 2,
+    structure: "plain",
+    dyes: ["indigo", "madder"],
+    warpLabel: "the bells",
+    weftLabel: "the rows",
+    // Written to the grid: three warp threads to a bell (each line at most
+    // 17 characters), so that the eight places in a row are threads 0-2,
+    // 3-5 and so on; one weft pick to a row of plain hunt on eight (at most
+    // 24), from rounds through sixteen changes back to rounds. The treble's
+    // place in each row: 1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1 1.
+    warp: [
+      "The treble, cast",
+      "in 1953: so light",
+      "a child rings it",
+      "The second, the",
+      "same: WE TWO CAME",
+      "TO MAKE THE EIGHT",
+      "The third, 1720:",
+      "PEACE AND GOOD",
+      "NEIGHBOURHOOD",
+      "The fourth, 1720:",
+      "PROSPERITY IN",
+      "THIS PARISH",
+      "The fifth, recast",
+      "after it cracked",
+      "in 1911, too flat",
+      "The sixth, 1720:",
+      "WHEN I RING",
+      "COME YOU IN",
+      "The seventh, 1720",
+      "MAKE HILLS AND",
+      "VALLEYS ECHO",
+      "The tenor, 1720:",
+      "I TO THE CHURCH",
+      "THE LIVING CALL",
+    ],
+    weft: [
+      "The treble, mine. Rounds",
+      "Now go: after the two.",
+      "Up a place, after four.",
+      "After the six. Steady.",
+      "Then the tenor. Arms up.",
+      "After seven. Up in time.",
+      "After the five, I was in",
+      "At the back after three.",
+      "Backrounds, the far turn",
+      "Down after four. It sang",
+      "After the six. Hands on.",
+      "After eight. Not lost.",
+      "After seven. Breathe.",
+      "She nodded: after five.",
+      "After three. Nearly.",
+      "Then lead: a handstroke,",
+      "at backstroke, rounds.",
+    ],
+    // [pick, thread]: in each row, where the treble strikes, the pick and
+    // one of that place's three threads share a letter. Read in order they
+    // draw the treble's line: down and right to the back, then back to lead.
+    meets: [[0, 0], [1, 5], [2, 7], [3, 10], [4, 13], [5, 16], [6, 20], [7, 22], [8, 23], [9, 18], [10, 17], [11, 14], [12, 10], [13, 7], [14, 3], [15, 0], [16, 1]],
+    afterword:
+      "Ringers write a touch as rows of numbers, one row to each round of the bells, one column to each place in the order they strike, and draw a line through one bell to learn its path. This cloth is that page. Read down for the bells, three threads to a place, each place given to the bell that rings there in rounds, the treble first, the tenor last. Read across for the rows, over one, under one, so each face shows half of both. In plain hunt every bell moves one place each row, and waits two rows at the front and two at the back before it turns; on eight bells the sixteenth change is rounds again. The seventeen rings are the treble's place in each row, on a letter that row shares with one of the place's threads: a chevron from the first thread to the last and home. The bell named in each row is the one the treble strikes after, which a reader can check by writing out the rows. The eighth is back rounds, every bell in reverse. The tenor's words are the first half of the couplet the Rudhalls of Gloucester usually cast on their tenors. The second half, \"and to the grave do summon all\", would need a fourth thread, and a bell here has three.",
+    source:
+      'Plain hunt and its sixteen changes on eight bells: Wikipedia, <a href="https://en.wikipedia.org/wiki/Plain_hunt">Plain hunt</a>; rounds, back rounds, treble, tenor, handstroke and backstroke: <a href="https://en.wikipedia.org/wiki/Change_ringing">Change ringing</a> (both CC BY-SA 4.0), read December 2026. The Rudhalls\' tenor couplet: H. B. Walters, <a href="https://www.gutenberg.org/ebooks/46273"><i>Church Bells</i></a> (1908, public domain, Project Gutenberg). The tower and its bells are invented.',
+  },
 ];
