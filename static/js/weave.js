@@ -103,6 +103,11 @@ export const STRUCTURES = {
     note: "The weft floats over seven threads at a time. Read across.",
     up: () => (r, c) => satinBind(r, c),
   },
+  double: {
+    name: "Double weave",
+    note: "Two plain cloths at once, one over the other. In the blocks they change places.",
+    up: () => (r, c) => (r + c) % 2 === 0,
+  },
   damask: {
     name: "Damask",
     note: "Warp satin for the figure, weft satin for the ground.",
@@ -152,6 +157,26 @@ export function darn(p, back = false) {
     }));
 }
 
+// Double weave: two cloths woven at once on one loom, one above the other,
+// each in plain weave and each crossing its own pair of texts (p.double holds
+// the second cloth's warp, weft and labels). The first cloth is on the face
+// except in the blocks, where the two change places; there, and only there,
+// they are joined. The faces that look at each other inside the cloth are
+// seen by nobody. With the cloths parted, no blocks: two separate cloths.
+export function inBlock(p, r, c) {
+  return !!p.double && p.double.blocks.some(([r0, c0, h, w]) => r >= r0 && r < r0 + h && c >= c0 && c < c0 + w);
+}
+
+// The second cloth as a piece of its own, so it can be spun.
+export function lower(p) {
+  return { ...p, warp: p.double.warp, weft: p.double.weft, warpLabel: p.double.warpLabel, weftLabel: p.double.weftLabel };
+}
+
+// Which cloth is seen at a crossing from this face: 0 the first, 1 the second.
+export function seen(p, r, c, back, parted) {
+  return (!parted && inBlock(p, r, c)) !== back ? 1 : 0;
+}
+
 // Weave a piece. Returns a flat array of cells, row by row. On the back the
 // structure is inverted: every crossing that shows warp on the front shows
 // weft behind. (The back is drawn as if seen in a mirror, so it reads.)
@@ -163,6 +188,18 @@ export function weave(p, structure, back = false, torn = false) {
   const up = STRUCTURES[structure].up(p);
   const meets = new Set((p.meets || []).map(([r, c]) => r * p.W + c));
   const cells = [];
+  if (p.double) {
+    // torn, for a double cloth, means the two cloths are parted.
+    const q = lower(p), w2 = spin(q, "warp"), f2 = spin(q, "weft");
+    for (let r = 0; r < p.H; r++)
+      for (let c = 0; c < p.W; c++) {
+        const layer = seen(p, r, c, back, torn);
+        const warpOnTop = up(r, c) !== back;
+        const [ww, ff] = layer ? [w2, f2] : [w, f];
+        cells.push({ warp: warpOnTop, layer, ch: warpOnTop ? warpChar(ww, p.H, r, c) : weftChar(ff, p.W, r, c) });
+      }
+    return cells;
+  }
   for (let r = 0; r < p.H; r++) {
     for (let c = 0; c < p.W; c++) {
       if (inDarn(p, r, c)) {
@@ -188,9 +225,13 @@ export function weave(p, structure, back = false, torn = false) {
 
 // Everything a thread carries, and which of its characters are on top.
 // Inside a darn the thread is gone: those characters are lost.
-export function thread(p, structure, back, kind, i) {
-  const w = spin(p, "warp");
-  const f = spin(p, "weft");
+// In a double cloth, layer says which cloth the thread belongs to; a
+// character can be hidden under its own cloth's other thread, or inside,
+// under the other cloth (inside: true).
+export function thread(p, structure, back, kind, i, layer = 0, parted = false) {
+  const q = layer ? lower(p) : p;
+  const w = spin(q, "warp");
+  const f = spin(q, "weft");
   const up = STRUCTURES[structure].up(p);
   const out = [];
   const n = kind === "warp" ? p.H : p.W;
@@ -202,20 +243,22 @@ export function thread(p, structure, back, kind, i) {
       continue;
     }
     const warpOnTop = up(r, c) !== back;
+    const inside = !!p.double && seen(p, r, c, back, parted) !== layer;
     out.push({
       ch: kind === "warp" ? warpChar(w, p.H, r, c) : weftChar(f, p.W, r, c),
-      shown: kind === "warp" ? warpOnTop : !warpOnTop,
+      shown: !inside && (kind === "warp" ? warpOnTop : !warpOnTop),
+      inside,
     });
   }
   return out;
 }
 
-// The classes a crossing wears: weft on top (f), a meeting (m), the darn (d,
+// The classes a crossing wears: the second cloth (l2), weft on top (f), a meeting (m), the darn (d,
 // with x where its pass is on top), or the hole and its thrums (h, t-n...).
 export function cls(cell) {
   if (cell.hole) return ["h", ...[...cell.thrums].map((t) => "t" + t)].join(" ");
   if (cell.darn) return cell.laid ? "d" : "d x";
-  return [cell.warp ? "" : "f", cell.meet ? "m" : ""].filter(Boolean).join(" ");
+  return [cell.layer ? "l2" : "", cell.warp ? "" : "f", cell.meet ? "m" : ""].filter(Boolean).join(" ");
 }
 
 // A draft: the drawdown of a structure (or a whole cloth) factored the way a
@@ -247,4 +290,19 @@ export function draft(up, W, H) {
   }
   const tieup = rows.map((k) => [...k].map((x) => x === "1"));
   return { dd, threading, treadling, tieup, shafts: cols.length, treadles: rows.length };
+}
+
+// The drawdown of a double weave as a weaver threads it: the two cloths'
+// warp ends alternate, first cloth then second, and so do their picks. At a
+// pick of the cloth on top, the lower cloth's ends stay down; at a pick of
+// the lower cloth, the top cloth's ends are all raised out of its way. Each
+// cloth is plain within itself. top(r, c) is 1 where the second cloth is on
+// top, at crossing r, c of the cloth as this loom draws it (pairs of ends and
+// picks).
+export function doubleUp(top) {
+  return (R, C) => {
+    const r = R >> 1, c = C >> 1, pl = R & 1, el = C & 1;
+    if (pl === el) return (r + c) % 2 === 0;
+    return el === (top(r, c) ? 1 : 0);
+  };
 }
