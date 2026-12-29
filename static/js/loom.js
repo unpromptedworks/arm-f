@@ -27,12 +27,13 @@ function esc(s) {
 }
 
 // Raise one thread: show every character it carries, the hidden ones too.
-function lift(kind, i) {
-  lifted = [kind, i];
+// In a double cloth, layer names which of the two cloths it belongs to.
+function lift(kind, i, layer = 0) {
+  lifted = [kind, i, layer];
   cloth.classList.add("lifting");
   cells.forEach((el) => el.classList.remove("on", "under"));
   if (kind === "darn") return liftDarn();
-  const t = thread(p, structure, back, kind, i);
+  const t = thread(p, structure, back, kind, i, layer, torn);
   t.forEach((x, k) => {
     const idx = kind === "warp" ? k * p.W + i : i * p.W + k;
     const el = cells[idx];
@@ -41,17 +42,20 @@ function lift(kind, i) {
     if (!x.shown) {
       el.classList.add("under");
       el.textContent = x.ch;
-      el.className = (kind === "warp" ? "" : "f") + (el.classList.contains("m") ? " m" : "") + " on under";
+      el.className = (layer ? "l2 " : "") + (kind === "warp" ? "" : "f") + (el.classList.contains("m") ? " m" : "") + (x.inside ? " in" : "") + " on under";
     }
   });
   const shown = t.filter((x) => x.shown).length;
   const lost = t.filter((x) => x.lost).length;
+  const q = layer ? p.double : p;
+  const cloth_ = p.double ? `${layer ? "Second" : "First"} cloth · ` : "";
   const label = kind === "warp"
-    ? `Warp thread ${i + 1} of ${p.W} · ${p.warpLabel}`
-    : `Weft pick ${i + 1} of ${p.H} · ${p.weftLabel}`;
+    ? `${cloth_}Warp thread ${i + 1} of ${p.W} · ${q.warpLabel}`
+    : `${cloth_}Weft pick ${i + 1} of ${p.H} · ${q.weftLabel}`;
+  const inside = t.filter((x) => x.inside).length;
   const text = t.map((x) => (x.lost ? `<s class="lost">·</s>` : x.shown ? esc(x.ch) : `<s>${esc(x.ch)}</s>`)).join("");
   reading.innerHTML =
-    `<span class="which">${label} · ${shown} of ${t.length} on this face${lost ? ` · ${lost} lost in the hole` : ""}</span>` +
+    `<span class="which">${label} · ${shown} of ${t.length} on this face${lost ? ` · ${lost} lost in the hole` : ""}${inside ? ` · ${inside} under the other cloth` : ""}</span>` +
     `<span class="text">${text.replace(/ /g, "&nbsp;")}</span>`;
 }
 
@@ -86,11 +90,12 @@ function at(e) {
   const i = cells.indexOf(el);
   if (woven[i].hole) return null;
   if (woven[i].darn) return ["darn", 0];
-  return woven[i].warp ? ["warp", i % p.W] : ["weft", Math.floor(i / p.W)];
+  const layer = woven[i].layer || 0;
+  return woven[i].warp ? ["warp", i % p.W, layer] : ["weft", Math.floor(i / p.W), layer];
 }
 
 function same(a, b) {
-  return a && b && a[0] === b[0] && a[1] === b[1];
+  return a && b && a[0] === b[0] && a[1] === b[1] && (a[2] || 0) === (b[2] || 0);
 }
 
 cloth.addEventListener("pointermove", (e) => {
@@ -149,10 +154,23 @@ if (unpick) unpick.addEventListener("click", () => {
   draw();
 });
 
+// Part the two cloths of a double weave: the blocks come undone, and the
+// front shows the first cloth whole, the back the second.
+const part = document.querySelector(".part");
+if (part) part.addEventListener("click", () => {
+  torn = !torn;
+  part.setAttribute("aria-pressed", String(torn));
+  part.textContent = torn ? "Join them again" : "Part the two cloths";
+  draw();
+});
+
 // Two viewing distances: close to, the letters; stepped back, the pattern.
 const loom = document.querySelector(".loom.piece");
 const distance = document.querySelector(".distance");
-const HINT = {
+const HINT = p.double ? {
+  far: "Stepped back: only the colours show, the upper cloth's checks and the lower cloth's blocks. Press Step back again to come close and read the letters.",
+  near: "Step back to see where the lower cloth comes up.",
+} : {
   far: "Stepped back: only the two colours show. Press Step back again to come close and read the letters.",
   near: "Step back to see the pattern the two colours make.",
 };
@@ -185,10 +203,10 @@ cloth.addEventListener("keydown", (e) => {
   let t;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     at_warp = lifted && lifted[0] === "warp" ? (lifted[1] + step + p.W) % p.W : at_warp < 0 ? 0 : at_warp;
-    t = ["warp", at_warp];
+    t = ["warp", at_warp, p.double && back ? 1 : 0];
   } else {
     at_weft = lifted && lifted[0] === "weft" ? (lifted[1] + step + p.H) % p.H : at_weft < 0 ? 0 : at_weft;
-    t = ["weft", at_weft];
+    t = ["weft", at_weft, p.double && back ? 1 : 0];
   }
   lifted = null;
   draw();

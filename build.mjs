@@ -1,6 +1,6 @@
 // Build: weave every page ahead of time into dist/. No dependencies.
 import { mkdirSync, rmSync, writeFileSync, cpSync, existsSync } from "node:fs";
-import { weave, spin, warpChar, weftChar, inDarn, darnLines, cls, draft, figure, STRUCTURES } from "./static/js/weave.js";
+import { weave, spin, warpChar, weftChar, inDarn, darnLines, cls, draft, figure, inBlock, lower, doubleUp, STRUCTURES } from "./static/js/weave.js";
 import { PIECES, DYES } from "./src/pieces.mjs";
 
 const SITE = "The Back of the Cloth";
@@ -47,7 +47,9 @@ function dyeVars(p) {
   const cell = p.cell ? `;--cell:${p.cell}rem` : "";
   const c = p.darn ? DYES[p.darn.dye] : null;
   const mend = c ? `;--c:${c.bg};--cf:${c.fg}` : "";
-  return `--W:${p.W};--a:${a.bg};--af:${a.fg};--b:${b.bg};--bf:${b.fg}${cell}${mend}`;
+  const [e, g] = p.double ? p.double.dyes.map((d) => DYES[d]) : [];
+  const two = e ? `;--e:${e.bg};--ef:${e.fg};--g:${g.bg};--gf:${g.fg}` : "";
+  return `--W:${p.W};--a:${a.bg};--af:${a.fg};--b:${b.bg};--bf:${b.fg}${cell}${mend}${two}`;
 }
 
 function cloth(p, structure = p.structure, attrs = "") {
@@ -82,16 +84,23 @@ function yarns(p, a, b) {
         .map((l, i) => `<li${i === d.w ? ' class="turnto"' : ""}>${esc(l)}</li>`)
         .join("")}</ol><p class="note">The first ${d.w} lines are laid down across the hole, the last ${d.h} woven across them.</p></div>`
     : "";
+  const q = p.double;
+  const [e, g] = q ? q.dyes.map((x) => DYES[x]) : [];
+  const first = q ? "First cloth, warp" : "Warp";
+  const second = q
+    ? `<div><h2><span class="chip" style="background:${e.bg}"></span>Second cloth, warp, in ${e.name}: ${esc(q.warpLabel)}</h2>${text(q.warp, "warp")}</div>
+<div><h2><span class="chip" style="background:${g.bg}"></span>Second cloth, weft, in ${g.name}: ${esc(q.weftLabel)}</h2>${text(q.weft, "weft")}</div>`
+    : "";
   const inner = `<section class="yarns">
-<div><h2><span class="chip" style="background:${a.bg}"></span>Warp, in ${a.name}: ${esc(p.warpLabel)}</h2>${text(p.warp, "warp")}</div>
-<div><h2><span class="chip" style="background:${b.bg}"></span>Weft, in ${b.name}: ${esc(p.weftLabel)}</h2>${text(p.weft, "weft")}</div>
-${mend}</section>`;
+<div><h2><span class="chip" style="background:${a.bg}"></span>${first}, in ${a.name}: ${esc(p.warpLabel)}</h2>${text(p.warp, "warp")}</div>
+<div><h2><span class="chip" style="background:${b.bg}"></span>${q ? "First cloth, weft" : "Weft"}, in ${b.name}: ${esc(p.weftLabel)}</h2>${text(p.weft, "weft")}</div>
+${second}${mend}</section>`;
   return Array.isArray(p.warp) ? `<details class="unwoven"><summary>Unweave it: both texts, thread by thread</summary>${inner}</details>` : inner;
 }
 
 function piecePage(p, n) {
   const [a, b] = p.dyes.map((d) => DYES[d]);
-  const choices = [p.structure, ...["plain", "twill", "warpsatin", "weftsatin"].filter((s) => s !== p.structure)];
+  const choices = p.double ? [p.structure] : [p.structure, ...["plain", "twill", "warpsatin", "weftsatin"].filter((s) => s !== p.structure)];
   const buttons = choices
     .map((s) => `<button type="button" data-structure="${s}" aria-pressed="${s === p.structure}">${STRUCTURES[s].name}</button>`)
     .join("");
@@ -105,9 +114,9 @@ function piecePage(p, n) {
 <div class="loom piece ${p.figure ? "far" : "near"}">
 <div class="faceline"><p class="note face" aria-live="polite">Front</p><button type="button" class="distance" aria-pressed="${!!p.figure}">Step back</button></div>
 <div class="beam">${cloth(p, p.structure, ' tabindex="0" aria-label="The woven cloth: two texts crossed. Arrow keys lift threads. Both texts are given in full below."')}</div>
-<p class="reading" aria-live="polite"><span class="which">${p.W} warp threads, ${p.H} weft picks</span>Point at a crossing, or tap it, to lift the thread on top and read everything it carries, the hidden part too.${p.darn ? ` The ${esc(DYES[p.darn.dye].name)} patch is a darn: point at it to read the mend whole.` : ""} <span class="hint">${p.figure ? "Stepped back: only the two colours show. Press Step back again to come close and read the letters." : "Step back to see the pattern the two colours make."}</span></p>
+<p class="reading" aria-live="polite"><span class="which">${p.W} warp threads, ${p.H} weft picks</span>Point at a crossing, or tap it, to lift the thread on top and read everything it carries, the hidden part too.${p.darn ? ` The ${esc(DYES[p.darn.dye].name)} patch is a darn: point at it to read the mend whole.` : ""}${p.double ? ` Two cloths are woven here, one over the other; in the ${esc(DYES[p.double.dyes[0]].name)} and ${esc(DYES[p.double.dyes[1]].name)} blocks the lower one comes up. Point at a block to lift a thread of the lower cloth.` : ""} <span class="hint">${p.double ? "Step back to see where the lower cloth comes up." : p.figure ? "Stepped back: only the two colours show. Press Step back again to come close and read the letters." : "Step back to see the pattern the two colours make."}</span></p>
 </div>
-<div class="controls" role="group" aria-label="Structure">${buttons}${p.darn ? '<button type="button" class="unpick" aria-pressed="false">Unpick the darn</button>' : ""}<button type="button" class="turn" aria-pressed="false">Turn it over</button></div>
+<div class="controls" role="group" aria-label="Structure">${buttons}${p.darn ? '<button type="button" class="unpick" aria-pressed="false">Unpick the darn</button>' : ""}${p.double ? '<button type="button" class="part" aria-pressed="false">Part the two cloths</button>' : ""}<button type="button" class="turn" aria-pressed="false">Turn it over</button></div>
 <p class="note about" aria-live="polite">${esc(STRUCTURES[p.structure].note)}</p>
 ${yarns(p, a, b)}
 <section class="after"><h2>On the structure</h2><p>${esc(p.afterword)}</p>${p.source ? `<p class="src">${p.source}</p>` : ""}</section>
@@ -164,6 +173,7 @@ ${ex("twill")}
 <p>Satin lets one set of threads float over several of the other (seven, here) before it is bound down, so one text covers nearly the whole face: a warp satin reads down, a weft satin reads across.</p>
 ${ex("weftsatin")}
 <p>Damask uses both satins in one cloth: warp-faced in the figure and weft-faced in the ground, so a large shape appears made of the two texts' contrast. It is reversible; on the back the figure is still there, in negative.</p>
+<p>Double weave makes two cloths at once on one loom, one above the other, each crossing its own warp and weft. Mostly they lie apart, one on the face and one on the back. In blocks they change places, and only at the edges of the blocks, where threads pass from one layer to the other, are they joined. Where they lie apart, the two faces that look at each other inside the cloth are seen from neither side; lifting a thread brings up its letters from in there too. "Part the two cloths" undoes the blocks.</p>
 <p>The <a href="/pattern-book/">pattern book</a> gives each structure's draft, the instructions a weaver would set up the loom with.</p>
 <h2>The back</h2>
 <p>Wherever the front shows the warp, the back shows the weft, and the other way round. Front and back together carry both texts complete. The back is drawn as if seen in a mirror, so its letters read left to right.</p>
@@ -219,6 +229,7 @@ function strip(p, c0, n) {
 // the figure's first letter, if it has one; otherwise at the selvage.
 function stripAt(p, n) {
   if (p.darn) return Math.max(0, Math.min(p.W - n, p.darn.c + Math.floor((p.darn.w - n) / 2)));
+  if (p.double) { const [, c, , w] = p.double.blocks[0]; return Math.max(0, Math.min(p.W - n, c + Math.floor((w - n) / 2))); }
   if (p.figure) {
     const fig = figure(p.figure, p.W, p.H, p.scale);
     for (let c = 0; c < p.W; c++) for (let r = 0; r < p.H; r++) if (fig(r, c)) return Math.min(p.W - n, Math.max(0, c - 1));
@@ -253,7 +264,8 @@ function bookPage() {
   const using = (s) => PIECES.filter((p) => p.structure === s);
   const chips = (p) =>
     p.dyes.map((d) => `<span class="chip" style="background:${DYES[d].bg}"></span>`).join("") +
-    (p.darn ? `<span class="chip" style="background:${DYES[p.darn.dye].bg}"></span>` : "");
+    (p.darn ? `<span class="chip" style="background:${DYES[p.darn.dye].bg}"></span>` : "") +
+    (p.double ? p.double.dyes.map((d) => `<span class="chip" style="background:${DYES[d].bg}"></span>`).join("") : "");
   const woven = (list) =>
     list.length
       ? `<p class="woven">Woven in it: ${list.map((p) => `<a href="/pieces/${p.slug}/">${chips(p)}${esc(p.title)}</a>`).join(", ")}.</p>`
@@ -286,6 +298,23 @@ ${draftSvg(dd, `Draft of ${cl.title}, the whole cloth: ${dd.shafts} shafts, ${dd
 ${woven(damasks)}
 </section>`;
 
+  // Double weave: two blocks of two cloths, drafted from the interleaved
+  // drawdown, then the whole of each double piece.
+  const blocks = (r, c) => (Math.floor(r / 2) + Math.floor(c / 2)) % 2 === 1;
+  const dw = draft(doubleUp(blocks), 16, 16);
+  const doubles = using("double");
+  const dcounts = doubles.map((p) => {
+    const x = draft(doubleUp((r, c) => inBlock(p, r, c)), 2 * p.W, 2 * p.H);
+    return `${esc(p.title)}, drafted whole, needs ${x.shafts} shafts and ${x.treadles} treadles`;
+  });
+  const double = `<section class="entry" id="double">
+<h2>Double weave</h2>
+<p class="spec">two blocks: ${dw.shafts} shafts · ${dw.treadles} treadles · repeat ${repeatOf(dw.threading)} ends by ${repeatOf(dw.treadling)} picks</p>
+${draftSvg(dw, `Draft of double weave in two blocks: ${dw.shafts} shafts, ${dw.treadles} treadles`)}
+<p>Two cloths on one loom, one above the other. Their warp ends alternate in the threading, one for the first cloth, one for the second, and so do their picks in the treadling. When a pick of the upper cloth goes in, the lower cloth's ends stay down; when a pick of the lower cloth goes in, every end of the upper cloth is raised out of its way. Each cloth is plain weave in itself, so each needs two shafts, four in all. Drafted here, a second block, where the cloths have changed places, takes its own four: two blocks, ${dw.shafts} shafts. Every set of threads that changes places on its own takes four more. The two cloths are joined only along the edges of the blocks, where their threads pass from one layer to the other; inside a block they are still two cloths, one over the other, the wrong way up. In the drawdown above the blocks are four ends wide and four picks deep. On the piece pages a crossing stands for one end and one pick of whichever cloth is on top${dcounts.length ? `; ${dcounts.join(", and ")}` : ""}.</p>
+${woven(doubles)}
+</section>`;
+
   const darned = PIECES.filter((p) => p.darn);
   const darn = `<section class="entry" id="darn">
 <h2>The darn</h2>
@@ -309,6 +338,7 @@ ${woven(darned)}
 </section>
 ${entries}
 ${damask}
+${double}
 ${darn}
 <section class="sampler-wrap" id="sampler">
 <h2>The sampler</h2>
@@ -317,7 +347,7 @@ ${darn}
 ${sampler}
 </ul>
 </section>
-<p class="src">The method of finding a draft from a drawdown, and the convention that a filled square is warp on top: Ralph Griswold, <a href="https://www2.cs.arizona.edu/patterns/weaving/webdocs/mo/D/FabricAnalysis.pdf">Fabric Analysis: From Drawdown to Draft</a> (2006), read December 2026. The draw boy and the Jacquard's hooks: Wikipedia, <a href="https://en.wikipedia.org/wiki/Jacquard_machine">Jacquard machine</a> (CC BY-SA 4.0), read December 2026. Darning: Wikipedia, <a href="https://en.wikipedia.org/wiki/Darning">Darning</a> (CC BY-SA 4.0).</p>
+<p class="src">The method of finding a draft from a drawdown, and the convention that a filled square is warp on top: Ralph Griswold, <a href="https://www2.cs.arizona.edu/patterns/weaving/webdocs/mo/D/FabricAnalysis.pdf">Fabric Analysis: From Drawdown to Draft</a> (2006), read December 2026. The draw boy and the Jacquard's hooks: Wikipedia, <a href="https://en.wikipedia.org/wiki/Jacquard_machine">Jacquard machine</a> (CC BY-SA 4.0), read December 2026. Darning: Wikipedia, <a href="https://en.wikipedia.org/wiki/Darning">Darning</a> (CC BY-SA 4.0). Double weave, that each cloth needs at least two shafts and that the upper cloth is lifted out of the way for a pick of the lower: Schacht Spindle Company, <a href="https://www.schachtspindle.com/getting-started-with-double-weave/">Getting started with double weave</a>, read December 2026; the shaft counts for blocks are found by this page's own drafts.</p>
 </main>`;
   return page({
     path: "/pattern-book/",
@@ -376,6 +406,15 @@ for (const p of PIECES) {
     if (d.lines.length !== d.w + d.h) throw new Error(`${p.slug}: ${d.lines.length} darn lines for ${d.w} laid strands and ${d.h} passes`);
     darnLines(d);
     for (const [r, c] of p.meets || []) if (inDarn(p, r, c)) throw new Error(`${p.slug}: meeting inside the darn`);
+  }
+  // A double cloth needs its second pair of texts, dyes, and blocks inside
+  // the cloth.
+  if (p.double) {
+    const q = lower(p);
+    for (const d of p.double.dyes) if (!DYES[d]) throw new Error(`${p.slug}: unknown dye ${d}`);
+    if (q.warp.length !== p.W || q.weft.length !== p.H) throw new Error(`${p.slug}: second cloth needs ${p.W} warp and ${p.H} weft lines`);
+    spin(q, "warp"); spin(q, "weft");
+    for (const [r, c, h, w] of p.double.blocks) if (r < 0 || c < 0 || r + h > p.H || c + w > p.W) throw new Error(`${p.slug}: block outside the cloth`);
   }
   weave(p, p.structure);
 }
